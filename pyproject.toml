@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ohlc-drawdown-bounds"
+version = "1.0.0"
+description = "Sharp drawdown bounds and minimal follow-up queries for rolling OHLC windows"
+readme = "README.md"
+license = "MIT"
+requires-python = ">=3.11"
+dependencies = ["matplotlib==3.11.2", "numpy==2.2.6"]
+
+[project.scripts]
+bar-study = "barbounds.report:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

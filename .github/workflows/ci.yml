@@ -1,0 +1,42 @@
+name: Verify drawdown bounds
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: ${{ matrix.python }}
+          cache: pip
+          cache-dependency-path: requirements.txt
+      - name: Install dependencies and package
+        run: |
+          python -m pip install -r requirements.txt
+          python -m pip install --no-deps .
+          python -m pip check
+      - name: Check rolling bounds and enumerate four-week paths
+        run: python -m pytest -q
+      - name: Reproduce all tables offline
+        run: |
+          bar-study --output reproduced
+          cmp results/horizons.csv reproduced/horizons.csv
+          cmp results/four_weeks.csv reproduced/four_weeks.csv
+          cmp results/inspect.csv reproduced/inspect.csv
+          test -s reproduced/bounds.png
